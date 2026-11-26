@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin - Gestión de Pedidos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body class="bg-light">
+
+    <!-- Navbar Admin -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/admin/stock"><i
+                    class="bi bi-speedometer2 text-warning me-2"></i>Panel Admin</a>
+            <div class="navbar-nav ms-auto flex-row">
+                <a href="/admin/stock" class="nav-link px-2">Inventario</a>
+                <a href="/admin/ordenes" class="nav-link px-2 active fw-bold text-warning">Pedidos</a>
+                <a href="/" class="btn btn-outline-light btn-sm ms-3"><i class="bi bi-arrow-left me-1"></i> Ver
+                    Tienda</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+
+        <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${mensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h2>Gestión de Pedidos de Clientes</h2>
+                <p class="text-muted">Controla el estatus de los anticipos, preventas y entregas de fin de semana.</p>
+            </div>
+        </div>
+
+        <!-- Tabla de Órdenes -->
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Cliente</th>
+                                <th>Teléfono</th>
+                                <th>Tipo</th>
+                                <th>Total / Anticipo</th>
+                                <th>Estado Actual</th>
+                                <th>Acciones / Cambiar Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="o : ${ordenes}">
+                                <td class="fw-bold" th:text="${'#' + o.id}"></td>
+                                <td th:text="${o.clienteNombre}"></td>
+                                <td>
+                                    <a th:href="${'https://wa.me/52' + o.clienteTelefono}" target="_blank"
+                                        class="text-decoration-none text-success fw-bold">
+                                        <i class="bi bi-whatsapp me-1"></i><span th:text="${o.clienteTelefono}"></span>
+                                    </a>
+                                </td>
+                                <td>
+                                    <span th:if="${o.tipoOrden == 'PREVENTA'}"
+                                        class="badge bg-warning text-dark">Preventa (50%)</span>
+                                    <span th:unless="${o.tipoOrden == 'PREVENTA'}"
+                                        class="badge bg-success">Inmediata</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark" th:text="${'$' + o.total}"></div>
+                                    <small class="text-muted" th:text="${'Anticipo: $' + o.anticipo}"></small>
+                                </td>
+                                <td>
+                                    <span th:if="${o.estado == 'PENDIENTE_ANTICIPO'}" class="badge bg-danger">Pendiente
+                                        Anticipo</span>
+                                    <span th:if="${o.estado == 'PAGADO'}" class="badge bg-info text-dark">Pagado /
+                                        Apartado</span>
+                                    <span th:if="${o.estado == 'COMPLETADO'}" class="badge bg-success">Entregado</span>
+                                </td>
+                                <td>
+                                    <form th:action="@{/admin/ordenes/estado/{id}(id=${o.id})}" method="post"
+                                        class="d-flex align-items-center gap-2">
+                                        <select name="estado" class="form-select form-select-sm">
+                                            <option value="PENDIENTE_ANTICIPO"
+                                                th:selected="${o.estado == 'PENDIENTE_ANTICIPO'}">Pendiente Anticipo
+                                            </option>
+                                            <option value="PAGADO" th:selected="${o.estado == 'PAGADO'}">Pagado /
+                                                Apartado</option>
+                                            <option value="COMPLETADO" th:selected="${o.estado == 'COMPLETADO'}">
+                                                Entregado</option>
+                                        </select>
+                                        <button type="submit"
+                                            class="btn btn-dark btn-sm text-nowrap">Actualizar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

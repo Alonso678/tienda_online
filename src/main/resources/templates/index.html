@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accesorios CDMX - Hidalgo | Tienda en Línea</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .hero-section { background: linear-gradient(135deg, #1e293b, #0f172a); color: white; padding: 4rem 0; }
+        .card-img-top { height: 200px; object-fit: cover; }
+        .badge-inmediata { background-color: #10b981; }
+        .badge-preventa { background-color: #f59e0b; }
+        .category-header { border-left: 5px solid #0d6efd; padding-left: 10px; margin-top: 2rem; margin-bottom: 1.5rem; }
+    </style>
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#"><i class="bi bi-phone-fill text-danger me-2"></i>CDMX-Hidalgo Accesorios</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link active" href="#">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#inmediata">Entrega Inmediata</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#preventa">Sobre Pedido</a></li>
+                    <li class="nav-item"><a class="btn btn-outline-light btn-sm ms-2 mt-1" href="/admin/stock"><i class="bi bi-gear-fill me-1"></i> Panel Admin</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-section text-center">
+        <div class="container">
+            <h1 class="display-5 fw-bold">Tecnología y Gadgets Directos de CDMX</h1>
+            <p class="lead text-muted mt-2">Productos seleccionados con la mejor relación calidad-precio. Entregas fines de semana en Hidalgo.</p>
+            <div class="mt-4">
+                <a href="#inmediata" class="btn btn-success btn-lg me-2"><i class="bi bi-lightning-charge me-2"></i>Ver Stock Inmediato</a>
+                <a href="#preventa" class="btn btn-warning btn-lg text-dark fw-bold"><i class="bi bi-calendar-check me-2"></i>Ver Preventa / Catálogo</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container my-5">
+        
+        <!-- Alertas -->
+        <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${mensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- SECCIÓN 1: ENTREGA INMEDIATA AGRUPADA POR CATEGORÍA -->
+        <section id="inmediata" class="mb-5">
+            <div class="d-flex align-items-center mb-4 border-bottom pb-2">
+                <h2 class="text-success m-0"><i class="bi bi-lightning-charge-fill me-2"></i>Entrega Inmediata (Este Fin de Semana)</h2>
+            </div>
+
+            <!-- Iterar sobre las categorías de entrega inmediata -->
+            <div th:if="${#maps.isEmpty(inmediatasPorCategoria)}" class="alert alert-warning">No hay productos de entrega inmediata disponibles por el momento.</div>
+            
+            <div th:each="entry : ${inmediatasPorCategoria}">
+                <h3 class="category-header text-dark fw-bold fs-4" th:text="${entry.key}">Categoría</h3>
+                <div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
+                    <div th:each="p : ${entry.value}" class="col">
+                        <div class="card h-100 shadow-sm border-0">
+                            <img th:src="${p.imagenUrl}" class="card-img-top" alt="Producto">
+                            <div class="card-body d-flex flex-column">
+                                <span class="badge badge-inmediata align-self-start mb-2">Stock Disponible: <span th:text="${p.stockDisponible}"></span></span>
+                                <h5 class="card-title fw-bold" th:text="${p.nombre}"></h5>
+                                <p class="card-text text-muted small flex-grow-1" th:text="${p.descripcion}"></p>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="fs-4 fw-bold text-success" th:text="${'$' + p.precioPublico}"></span>
+                                    <button class="btn btn-dark btn-sm" data-bs-toggle="modal" th:data-bs-target="${'#modalOrden' + p.id}">
+                                        <i class="bi bi-cart-plus me-1"></i> Comprar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Pedido -->
+                        <div class="modal fade" th:id="${'modalOrden' + p.id}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form th:action="@{/orden/crear}" method="post">
+                                        <div class="modal-header bg-dark text-white">
+                                            <h5 class="modal-title">Comprar: <span th:text="${p.nombre}"></span></h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <input type="hidden" name="productoId" th:value="${p.id}">
+                                            <div class="mb-3">
+                                                <label class="form-label">Cantidad (Stock disponible: <span th:text="${p.stockDisponible}"></span>)</label>
+                                                <input type="number" name="cantidad" class="form-control" value="1" min="1" th:max="${p.stockDisponible}" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Tu Nombre</label>
+                                                <input type="text" name="clienteNombre" class="form-control" required placeholder="Nombre completo">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Teléfono / WhatsApp</label>
+                                                <input type="text" name="clienteTelefono" class="form-control" required placeholder="771xxxxxxx">
+                                            </div>
+                                            <div class="alert alert-info small">
+                                                <i class="bi bi-info-circle-fill me-1"></i> Al ser producto de entrega inmediata, se liquida el 100% al momento de la entrega este fin de semana.
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                            <button type="submit" class="btn btn-success">Confirmar Pedido</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: PREVENTA / SOBRE PEDIDO AGRUPADA POR CATEGORÍA -->
+        <section id="preventa" class="mb-5">
+            <div class="d-flex align-items-center mb-4 border-bottom pb-2">
+                <h2 class="text-warning text-dark m-0"><i class="bi bi-calendar-range-fill me-2"></i>Catálogo Preventa (Sobre Pedido - Cierre Jueves)</h2>
+            </div>
+
+            <div th:if="${#maps.isEmpty(catalogoPorCategoria)}" class="alert alert-warning">No hay productos en preventa disponibles por el momento.</div>
+
+            <div th:each="entry : ${catalogoPorCategoria}">
+                <h3 class="category-header text-dark fw-bold fs-4" th:text="${entry.key}">Categoría</h3>
+                <div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
+                    <div th:each="p : ${entry.value}" class="col">
+                        <div class="card h-100 shadow-sm border-0">
+                            <img th:src="${p.imagenUrl}" class="card-img-top" alt="Producto">
+                            <div class="card-body d-flex flex-column">
+                                <span class="badge badge-preventa text-dark align-self-start mb-2">Sobre Pedido (Requiere 50% Anticipo)</span>
+                                <h5 class="card-title fw-bold" th:text="${p.nombre}"></h5>
+                                <p class="card-text text-muted small flex-grow-1" th:text="${p.descripcion}"></p>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="fs-4 fw-bold text-primary" th:text="${'$' + p.precioPublico}"></span>
+                                    <button class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" th:data-bs-target="${'#modalPreventa' + p.id}">
+                                        <i class="bi bi-bag-plus me-1"></i> Apartar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Preventa -->
+                        <div class="modal fade" th:id="${'modalPreventa' + p.id}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form th:action="@{/orden/crear}" method="post">
+                                        <div class="modal-header bg-warning">
+                                            <h5 class="modal-title fw-bold">Apartar Sobre Pedido: <span th:text="${p.nombre}"></span></h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <input type="hidden" name="productoId" th:value="${p.id}">
+                                            <div class="mb-3">
+                                                <label class="form-label">Cantidad</label>
+                                                <input type="number" name="cantidad" class="form-control" value="1" min="1" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Tu Nombre</label>
+                                                <input type="text" name="clienteNombre" class="form-control" required placeholder="Nombre completo">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Teléfono / WhatsApp</label>
+                                                <input type="text" name="clienteTelefono" class="form-control" required placeholder="771xxxxxxx">
+                                            </div>
+                                            <div class="alert alert-warning small">
+                                                <i class="bi bi-exclamation-triangle-fill me-1"></i> Este producto requiere un <strong>50% de anticipo por transferencia</strong> para procesar la compra en CDMX este jueves.
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                            <button type="submit" class="btn btn-warning fw-bold">Solicitar Apartado</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-4">
+        <div class="container">
+            <p class="mb-1">CDMX - Hidalgo Accesorios &copy; 2026</p>
+            <small class="text-muted">Operación híbrida: Preventa semanal y stock inmediato los fines de semana.</small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
